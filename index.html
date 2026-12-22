@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ma table légère</title><meta name="theme-color" content="#fbf6ee"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">
+<title>À table Maman</title><meta name="theme-color" content="#fbf6ee"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500&family=Outfit:wght@500;600;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#fbf6ee;--card:#fff;--side:#f4ead9;--ink:#3b2f2a;--ink2:#5c4a40;--muted:#7a6457;--line:#e3d5c2;--line2:#f3ebdf;--soft:#f4ead9;--acc:#f2a65a;--onacc:#3b2f2a;--btn:#d9773c;--accink:#a8531c;--accsoft:#fdebd6;--accsoft2:#fdf1e2;--sage:#e4efdc;--sageink:#3f6b31;--blue:#e8eef8;--blueink:#33507a;--plum:#f1e4f0;--plumink:#6b3a66;--red:#fbe0d8;--redink:#8c2f1c;--plant:#8baa7a;--pot:#e8a66a;--fs:16px;--ts:1;--tf:'EB Garamond','Garamond Premier Pro',Garamond,serif;--tw:400;color-scheme:light}
 [data-amb=terre]{--bg:#fcefe2;--side:#f6d6bb;--soft:#f7e1cd;--line:#ebcdb2;--line2:#f6e4d4;--acc:#e8803f;--btn:#c35a20;--accink:#9a4415;--accsoft:#fbdcc2;--accsoft2:#fde8d6}
@@ -6212,7 +6212,7 @@ function render() {
   const st = stats(S); const rs = recompenses(S).find(x => !x.ok);
   const nav = NAV.map(([v, t, i]) => `<a href="#" data-go="${v}" ${V.v === v || (['chezmoi', 'proposition', 'choisir'].includes(V.v) && v === 'preparer') || (V.v === 'repas' && v === (V.p.from || 'semaine')) ? 'aria-current="page"' : ''}>${svg(i)}<span>${t}</span></a>`).join('');
   const vue = { proposition: vueProposition, choisir: vueChoisir, semaine: vueSemaine, preparer: vuePreparer, chezmoi: vueChezMoi, repas: vueRepas, courses: vueCourses, recettes: vueRecettes, ajout: vueAjout, progres: vueProgres, profil: vueProfil, reglages: vueReglages }[V.v] || vueSemaine;
-  root.innerHTML = `<div class="app"><nav class="side" aria-label="Menu"><div class="logo">Ma table<br>légère</div>${nav}
+  root.innerHTML = `<div class="app"><nav class="side" aria-label="Menu"><div class="logo">À table<br>Maman</div>${nav}
     <div class="nextsurprise">Prochaine surprise<div class="bar"><i style="width:${Math.min(100, (semaineEnCoursJours(S) / 7) * 100)}%"></i></div><b style="color:var(--ink)">${rs ? esc(rs.reste || 'bientôt') : 'Bravo !'}</b></div></nav>
     <main id="main">${vue()}</main></div>`;
   if (V.p.focus) { const el = document.getElementById(V.p.focus); if (el) { el.focus(); const v = el.value; el.value = ''; el.value = v; } }
@@ -6221,12 +6221,12 @@ function render() {
 /* ---------- Bienvenue ---------- */
 function vueBienvenue() {
   return `<main style="max-width:680px;margin:0 auto;padding:60px 24px">
-  <div class="kicker">Bienvenue</div><h1>Ma table légère</h1>
-  <p class="muted" style="font-size:1.1rem">Des menus pour la semaine, des courses toutes prêtes, et des portions qui s'ajustent à ta faim. Jamais de calories.</p>
+  <div class="kicker">Bienvenue</div><h1>À table Maman</h1>
+  <p class="muted" style="font-size:1.1rem">Des menus pour la semaine, des courses toutes prêtes, et des portions qui s'ajustent à ta faim.</p>
   <div class="card grid" style="margin-top:24px">
     <label><span class="small muted">Ton prénom</span><input class="field" id="w-nom" value="${esc(S.nom || 'Marielle')}"></label>
-    <div class="three" style="grid-template-columns:1fr 1fr"><label><span class="small muted">Ta taille (cm)</span><input class="field" id="w-taille" inputmode="numeric" value="${S.taille || 168}"></label><label><span class="small muted">Ton âge</span><input class="field" id="w-age" inputmode="numeric" value="${S.age || 64}"></label></div>
-    <label><span class="small muted">Ton poids ce matin (facultatif, visible seulement dans ton profil)</span><input class="field" id="w-poids" inputmode="decimal" placeholder="ex. : 80"></label>
+    <div class="three" style="grid-template-columns:1fr 1fr"><label><span class="small muted">Ta taille (cm)</span><input class="field" id="w-taille" inputmode="numeric"></label><label><span class="small muted">Ton âge</span><input class="field" id="w-age" inputmode="numeric"></label></div>
+    <label><span class="small muted">Ton poids ce matin (facultatif, visible seulement dans ton profil)</span><input class="field" id="w-poids" inputmode="decimal"></label>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-act="bienvenue">C'est parti</button><button class="btn ghost" data-act="demo">Voir avec un exemple</button></div>
     <details class="more"><summary>J'ai déjà un code de sauvegarde<span class="chev">${svg('chev', 16)}</span></summary><div style="display:flex;gap:8px;margin-bottom:8px"><input class="field" id="w-code-in" placeholder="pomme-soleil-jardin-lune-1234"><button class="btn sm" data-act="w-code">Retrouver mes données</button></div></details>
     <div class="tiny muted">« Voir avec un exemple » remplit l'appli avec trois semaines inventées, pour la découvrir. Tu pourras tout effacer dans les Réglages.</div>
@@ -6640,7 +6640,7 @@ document.addEventListener('click', e => {
   if (['cm-q', 'en-q', 'rf-q', 'ch-q', 'cs-on', 'cs-ty', 'pf-num', 'ch-tout', 'p-crit', 'aj', 'aj-i', 'rn', 'cd', 'rg-t', 'rg-s', 'ck', 'import', 'parts'].includes(act) && a.tagName !== 'BUTTON') return;
   const today = aujourdHui();
   switch (act) {
-    case 'bienvenue': { S.nom = document.getElementById('w-nom').value.trim() || 'Marielle'; S.taille = +document.getElementById('w-taille').value || 168; S.age = +document.getElementById('w-age').value || 64; const p = parseFloat((document.getElementById('w-poids').value || '').replace(',', '.')); if (p > 30) S.pesees.push({ date: today, kg: p }); S.accueilFait = true; S.derniereVisite = today; sauver(); aller('preparer'); break; }
+    case 'bienvenue': { S.nom = document.getElementById('w-nom').value.trim() || 'Marielle'; const ta = parseInt(document.getElementById('w-taille').value, 10), ag = parseInt(document.getElementById('w-age').value, 10); if (!(ta > 100 && ta < 230)) return toast('Écris ta taille en cm, par exemple 165'); if (!(ag > 15 && ag < 120)) return toast('Écris ton âge, par exemple 65'); S.taille = ta; S.age = ag; const p = parseFloat((document.getElementById('w-poids').value || '').replace(',', '.')); if (p > 30) S.pesees.push({ date: today, kg: p }); S.accueilFait = true; S.derniereVisite = today; sauver(); aller('preparer'); break; }
     case 'demo': demo(); break;
     case 'rythme': S.prep.rythme = +d.i; sauver(); render(); break;
     case 'viandes': S.prep.viandes = Math.max(0, Math.min(14, S.prep.viandes + +d.d)); sauver(); render(); break;

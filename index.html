@@ -112,6 +112,7 @@ textarea.field{padding:10px 14px;min-height:110px}
 .meal.anoter{border:1.5px dashed var(--btn)}.meal.anoter b{color:var(--accink)}
 </style></head><body><div id="app"></div>
 <script>
+const APP_VERSION = '23/12/2026 00:28';
 const RECETTES_DATA = [
  {
   "id": 1,
@@ -6601,7 +6602,7 @@ function vueReglages() {
    ${carteSauvegarde()}
    ${carteFamille()}
    <div class="card grid" style="align-content:start"><h2>Menus composés par une IA <span class="tag">Facultatif</span></h2><p class="small muted" style="margin:0">L'appli compose les menus avec sa bibliothèque de recettes et les tiennes. Une IA pourra proposer des menus plus variés plus tard, avec une clé d'accès payante.</p>
-     <button class="btn ghost sm" data-act="reset" style="margin-top:auto">Tout effacer et recommencer</button></div>
+     <button class="btn ghost sm" data-act="reset" style="margin-top:auto">Tout effacer et recommencer</button><div class="tiny muted">Version de l'appli : ${APP_VERSION}</div></div>
   </div>`;
 }
 

@@ -112,7 +112,7 @@ textarea.field{padding:10px 14px;min-height:110px}
 .meal.anoter{border:1.5px dashed var(--btn)}.meal.anoter b{color:var(--accink)}
 </style></head><body><div id="app"></div>
 <script>
-const APP_VERSION = '23/12/2026 00:28';
+const APP_VERSION = '23/12/2026 00:37';
 const RECETTES_DATA = [
  {
   "id": 1,
@@ -6392,7 +6392,9 @@ function vueRepas() {
     return `<div class="head">${retour}<div><div class="kicker">${quand}${aEffet(j, 'matin', 'rapide') ? ' · ' + esc((tagsJour(j).map(defDe).find(x => x && x.moment === 'matin') || {}).nom || '').toLowerCase() : ''}</div><h1>${esc(p.t)}</h1></div></div>${navRepas}
     <div class="two"><div class="card"><h2>Ce qu'il faut</h2><ul class="ingr">${p.items.map(([n, q, u]) => `<li>${q} ${u} ${esc(n)}</li>`).join('')}</ul>
     <p class="muted small">Un grand verre d'eau d'abord. Un petit-déjeuner ${p.rapide ? 'qui se prépare en 2 minutes' : 'à prendre le temps de savourer'}.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${PETITS_DEJ.filter(x => x.id !== p.id && (!aEffet(j, 'matin', 'rapide') || x.rapide)).slice(0, 4).map(x => `<button class="chip" data-act="pd" data-id="${x.id}">${esc(x.t)}</button>`).join('')}</div><div class="tiny muted" style="margin-top:6px">Touche une autre idée pour changer.</div></div>${satPanel(date, 'matin')}</div>`;
+    <div style="border-top:1px solid var(--line2);margin-top:22px;padding-top:16px"><h3>Envie d'autre chose ?</h3><div class="small muted" style="margin-bottom:10px">Touche une autre idée pour changer.</div>
+    ${V.p.pd ? `<div class="tipbox small" role="alert" style="margin-bottom:10px"><b>Remplacer</b> « ${esc(p.t)} » <b>par</b> « ${esc(PETITS_DEJ.find(x => x.id === V.p.pd).t)} » ?<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" data-act="pd-ok">Oui, changer</button><button class="btn ghost sm" data-act="chg-annuler">Annuler</button></div></div>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${PETITS_DEJ.filter(x => x.id !== p.id && (!aEffet(j, 'matin', 'rapide') || x.rapide)).slice(0, 4).map(x => `<button class="chip" aria-pressed="${V.p.pd === x.id}" data-act="pd" data-id="${x.id}">${esc(x.t)}</button>`).join('')}</div></div></div>${satPanel(date, 'matin')}</div>`;
   }
   let slot = j ? j[m] : null;
   if (slot && slot.fete) return `<div class="head">${retour}<div><div class="kicker">${quand}</div><h1>Repas de fête</h1></div></div>${navRepas}<div class="two"><div class="card"><p>Ce soir, on profite. Pas de menu, pas de règle : ce jour compte comme un jour suivi.</p><div class="tipbox small">Une astuce si tu veux : commence par les légumes ou la salade, et sers-toi une fois du plat principal.</div></div>${satPanel(date, m)}</div>`;
@@ -6404,6 +6406,7 @@ function vueRepas() {
   const fav = S.prefs.fav.includes(r.id), dis = S.prefs.dislike.includes(r.id);
   const plate = `<svg class="plate" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--card)" stroke="var(--line)" stroke-width="3"/><path d="M60 60 L60 6 A54 54 0 0 1 60 114 Z" fill="#cfe0c3"/><path d="M60 60 L60 114 A54 54 0 0 1 6 60 Z" fill="#f6c99a"/><path d="M60 60 L6 60 A54 54 0 0 1 60 6 Z" fill="#efe3d2"/></svg>`;
   return `<div class="head">${retour}<div style="flex:1"><div class="kicker">${[quand, slot && slot.reste ? (slot.batch ? 'préparé d\'avance' : 'reste de la veille') : '', slot && slot.envie ? 'une de tes envies' : '', r.saisons.map(s => SAISON_N[s]).join(', ')].filter(Boolean).join(' · ')}</div><h1>${esc(r.titre)}</h1></div></div>${navRepas}
+  ${V.p.prop && rec(V.p.prop) ? `<div class="tipbox" role="alert" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><div class="small muted">À la place de ce plat, je te propose :</div><b>${esc(rec(V.p.prop).titre)}</b> <span class="small muted">· ${rec(V.p.prop).total} min</span></div><button class="btn sm" data-act="chg-ok">Oui, changer</button><button class="btn ghost sm" data-act="changer">Une autre idée</button><button class="btn ghost sm" data-act="chg-annuler">Garder mon plat</button></div>` : ''}
   <div class="two"><div class="card">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="tag t-matin">${r.prep} min${r.cuisson ? ' + ' + r.cuisson + ' min de cuisson' : ''}</span><span class="tag">Pour ${parts}</span>${r.feculent !== 'aucun' ? `<span class="tag t-vege">1 féculent : ${esc(r.feculent)}</span>` : ''}${r.proteine === 'vege' && r.type !== 'dessert' ? '<span class="tag t-vege">Végé</span>' : ''}</div>
     <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap"><div style="text-align:center">${plate}<div class="tiny" style="color:var(--sageink);font-weight:700">½ légumes · ¼ protéines<br>¼ féculent</div></div>
@@ -6413,7 +6416,7 @@ function vueRepas() {
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="btn sm" data-act="cuisine" data-id="${r.id}" data-f="${f}">Mode cuisine</button>
       <button class="btn ghost sm" data-act="fav" data-id="${r.id}" aria-pressed="${fav}">${svg('heart', 16, fav ? 'currentColor' : 'none', 'style="color:var(--btn)"')} J'aime</button>
       <button class="btn ghost sm" data-act="dis" data-id="${r.id}" aria-pressed="${dis}">${dis ? 'Ne plus proposer ✓' : 'Pas pour moi'}</button>
-      ${date && slot && !slot.reste ? `<button class="btn ghost sm" data-act="changer">Changer ce plat</button>` : ''}
+      ${date && slot && !slot.reste && !V.p.prop ? `<button class="btn ghost sm" data-act="changer">Changer ce plat</button>` : ''}
       <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.titre + ' recette')}" target="_blank" rel="noopener" style="margin-left:auto;font-weight:700;font-size:.9rem">Voir en vidéo</a>${nsBadge(r.ns && r.ns.grade)}</div>
   </div>${date ? satPanel(date, m) : '<div></div>'}</div>`;
 }
@@ -6634,7 +6637,7 @@ function changerPlat() {
   const sais = saisonDe(parseISO(date));
   const c = toutes().filter(r => !used.has(r.id) && !S.prefs.dislike.includes(r.id) && r.proteine === cur.proteine && r.type !== 'dessert' && (m === 'soir' ? r.moments.includes('soir') && r.type !== 'emporter' : r.moments.includes('midi')) && (r.saisons.includes(sais) || r.saisons.includes('toute')));
   if (!c.length) return toast('Pas d\'autre idée pour ce repas.');
-  j[m] = { rid: c[Math.floor(Math.random() * c.length)].id }; sauver(); render();
+  const autres = c.filter(r => r.id !== V.p.prop); V.p.prop = (autres.length ? autres : c)[Math.floor(Math.random() * (autres.length || c.length))].id; render();
 }
 function demo() {
   S = etatInitial(); S.nom = 'Marielle'; S.accueilFait = true;
@@ -6680,13 +6683,16 @@ document.addEventListener('click', e => {
     case 'rf-retour': aller('recettes', { f: V.p.f }); break;
     case 'repas-nav': aller('repas', { date: d.date, m: d.m, from: V.p.from || 'semaine' }); break;
     case 'voir': aller('repas', { rid: d.id, from: V.v === 'repas' ? V.p.from : V.v, f: V.v === 'recettes' ? V.p.f : V.p.f }); break;
-    case 'pd': { const sem = S.semaines[iso(lundiDe(parseISO(V.p.date)))]; sem.jours.find(x => x.date === V.p.date).matin = d.id; sauver(); render(); break; }
+    case 'pd': V.p.pd = d.id; render(); break;
+    case 'pd-ok': { const sem = S.semaines[iso(lundiDe(parseISO(V.p.date)))]; sem.jours.find(x => x.date === V.p.date).matin = V.p.pd; V.p.pd = null; sauver(); toast('Petit-déjeuner changé'); render(); break; }
     case 'sat': { const sem = S.semaines[iso(lundiDe(parseISO(V.p.date)))]; const j = sem && sem.jours.find(x => x.date === V.p.date); const s = j && j[V.p.m]; const msg = noterSatiete(S, V.p.date, V.p.m, +d.v, s && (s.rid || s.reste)); ajusterEnergie(S, R); sauver(); render(); if (msg) toast('Portions ajustées'); else toast('+1 étoile, merci !'); break; }
     case 'portion': { S.portions = S.portions.filter(x => !(x.date === V.p.date && x.moment === V.p.m)); S.portions.push({ date: V.p.date, moment: V.p.m, v: +d.v }); S.suivis[V.p.date] = true; ajusterEnergie(S, R); sauver(); render(); toast('Merci, c\'est noté'); break; }
     case 'suivi': S.suivis[today] = true; sauver(); render(); toast('Une feuille de plus pour ta plante'); break;
     case 'fav': S.prefs.fav = S.prefs.fav.includes(d.id) ? S.prefs.fav.filter(x => x !== d.id) : S.prefs.fav.concat(d.id); S.prefs.dislike = S.prefs.dislike.filter(x => x !== d.id); sauver(); render(); break;
     case 'dis': S.prefs.dislike = S.prefs.dislike.includes(d.id) ? S.prefs.dislike.filter(x => x !== d.id) : S.prefs.dislike.concat(d.id); S.prefs.fav = S.prefs.fav.filter(x => x !== d.id); sauver(); render(); if (S.prefs.dislike.includes(d.id)) toast('Elle ne sera plus proposée.'); break;
     case 'changer': changerPlat(); break;
+    case 'chg-ok': { const sem = S.semaines[iso(lundiDe(parseISO(V.p.date)))]; const j = sem.jours.find(x => x.date === V.p.date); j[V.p.m] = { rid: V.p.prop }; V.p.prop = null; sauver(); toast('Plat changé'); render(); break; }
+    case 'chg-annuler': V.p.prop = null; V.p.pd = null; render(); break;
     case 'cuisine': ouvrirCuisine(d.id, d.f); break;
     case 'cook-x': fermerCuisine(); break;
     case 'cook-prev': COOK.i = Math.max(0, COOK.i - 1); dessinerCuisine(); break;

@@ -112,7 +112,7 @@ textarea.field{padding:10px 14px;min-height:110px}
 .meal.anoter{border:1.5px dashed var(--btn)}.meal.anoter b{color:var(--accink)}
 </style></head><body><div id="app"></div>
 <script>
-const APP_VERSION = '23/12/2026 00:37';
+const APP_VERSION = '23/12/2026 00:44';
 const RECETTES_DATA = [
  {
   "id": 1,
@@ -6644,7 +6644,7 @@ function demo() {
   S.chezMoi = { leg: ['Poireaux', 'Carottes', 'Oignons', 'Courge butternut', 'Champignons', 'Épinards', 'Tomates', 'Ail'], fru: ['Clémentines', 'Pommes', 'Poires', 'Citrons'], via: ['Jambon blanc', 'Poulet', 'Thon en boîte'], oeu: ['Œufs', 'Comté', 'Fromage blanc', 'Lait', 'Skyr', 'Feta'], fec: ['Pommes de terre', 'Riz', 'Pâtes complètes', 'Lentilles', 'Semoule'], epi: ['Tomates concassées', 'Bouillon', 'Moutarde'], sur: ['Haricots verts surgelés', 'Petits pois surgelés'], her: [] };
   S.envies = [{ t: 'Gratin dauphinois', cat: 'four' }, { t: 'Soupe à l\u2019oignon', cat: 'soupe' }, { t: 'Saumon', cat: 'ingr' }];
   S.prep.contraintes = { matin: [1, 0, 1, 0, 1, 0, 0], midi: [1, 1, 0, 1, 1, 0, 0], soir: [0, 0, 0, 1, 0, 0, 0], vege: [0, 1, 0, 0, 0, 1, 0], invites: F7(), fete: F7() };
-  const t = new Date(); let kg = 91.2;
+  const t = new Date(); let kg = 82.4; S.age = 63; S.taille = 168;
   for (let i = 24; i >= 1; i--) { const d = addDays(t, -i); if (i % 9 !== 4) { S.suivis[iso(d)] = true; S.satiete.push({ date: iso(d), moment: 'soir', v: [3, 4, 3, 2, 3][i % 5] }); } }
   for (let w = 4; w >= 0; w--) { const d = lundiDe(addDays(t, -7 * w)); S.pesees.push({ date: iso(d), kg: Math.round(kg * 10) / 10 }); kg -= 0.5 + (w % 2) * 0.2; }
   S.tours = [{ date: iso(addDays(t, -28)), cm: 104 }, { date: iso(t), cm: 101 }];

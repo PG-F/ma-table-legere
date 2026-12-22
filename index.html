@@ -6122,7 +6122,7 @@ function etatInitial() {
     prefs: { fav: [], dislike: [] }, perso: [], semaines: {}, courses: {},
     prep: { rythme: 1, viandes: 5, partsInvites: 4, contraintes: { matin: F7(), midi: F7(), soir: F7(), vege: F7(), invites: F7(), fete: F7() } },
     satiete: [], suivis: {}, pesees: [], tours: [], ajust: 0, faits: {},
-    reglages: { rythmes: ['Cool cool', 'Allez on tente mais tranquille', 'Challenge pour warrior'], satiete: true, pour2: true, saison: true, rappelPesee: false, police: 'elegante', tTitres: 1, tTexte: 0, ambiance: 'abricot', apparence: 'clair', jourPrep: 6 },
+    reglages: { rythmes: ['Cool Cool', 'Cool', 'Loco'], satiete: true, pour2: true, saison: true, rappelPesee: false, police: 'elegante', tTitres: 1, tTexte: 0, ambiance: 'abricot', apparence: 'clair', jourPrep: 6 },
     contraintesDef: JSON.parse(JSON.stringify(DEFS_BASE)), conseilsInit: true, conseils: [{ id: 'k1', type: 'libre', texte: 'Un grand verre d\u2019eau avant chaque repas', actif: true }, { id: 'k2', type: 'libre', texte: 'Plus de légumes que de féculents dans l\u2019assiette', actif: true }],
     derniereVisite: null
   };
@@ -6131,6 +6131,7 @@ let S = charger() || etatInitial();
 function migrer() {
   if (!S.contraintesDef) S.contraintesDef = JSON.parse(JSON.stringify(DEFS_BASE));
   if (!S.conseils) S.conseils = [];
+  if (S.reglages && JSON.stringify(S.reglages.rythmes) === JSON.stringify(['Cool cool', 'Allez on tente mais tranquille', 'Challenge pour warrior'])) S.reglages.rythmes = ['Cool Cool', 'Cool', 'Loco'];
   if (!S.portions) S.portions = []; if (!S.age) S.age = 64;
   if (!S.conseilsInit) { S.conseils.push({ id: 'k1', type: 'libre', texte: 'Un grand verre d\u2019eau avant chaque repas', actif: true }, { id: 'k2', type: 'libre', texte: 'Plus de légumes que de féculents dans l\u2019assiette', actif: true }); S.conseilsInit = true; }
   S.contraintesDef.forEach(df => { if (!S.prep.contraintes[df.id]) S.prep.contraintes[df.id] = F7(); });
@@ -6225,7 +6226,7 @@ function vueBienvenue() {
   <div class="card grid" style="margin-top:24px">
     <label><span class="small muted">Ton prénom</span><input class="field" id="w-nom" value="${esc(S.nom || 'Marielle')}"></label>
     <div class="three" style="grid-template-columns:1fr 1fr"><label><span class="small muted">Ta taille (cm)</span><input class="field" id="w-taille" inputmode="numeric" value="${S.taille || 168}"></label><label><span class="small muted">Ton âge</span><input class="field" id="w-age" inputmode="numeric" value="${S.age || 64}"></label></div>
-    <label><span class="small muted">Ton poids ce matin (facultatif, visible seulement dans ton profil)</span><input class="field" id="w-poids" inputmode="decimal" placeholder="ex. : 90"></label>
+    <label><span class="small muted">Ton poids ce matin (facultatif, visible seulement dans ton profil)</span><input class="field" id="w-poids" inputmode="decimal" placeholder="ex. : 80"></label>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-act="bienvenue">C'est parti</button><button class="btn ghost" data-act="demo">Voir avec un exemple</button></div>
     <details class="more"><summary>J'ai déjà un code de sauvegarde<span class="chev">${svg('chev', 16)}</span></summary><div style="display:flex;gap:8px;margin-bottom:8px"><input class="field" id="w-code-in" placeholder="pomme-soleil-jardin-lune-1234"><button class="btn sm" data-act="w-code">Retrouver mes données</button></div></details>
     <div class="tiny muted">« Voir avec un exemple » remplit l'appli avec trois semaines inventées, pour la découvrir. Tu pourras tout effacer dans les Réglages.</div>
@@ -6540,7 +6541,7 @@ function vueProfil() {
   const t = S.tours.slice().sort((a, b) => a.date < b.date ? -1 : 1); const dt = t.length > 1 ? t[t.length - 1].cm - t[0].cm : null;
   const perdu = p.length > 1 ? p[0].kg - last.kg : 0;
   return `<div class="head"><button class="back" data-go="semaine" aria-label="Retour">${svg('back')}</button><div style="flex:1"><div class="kicker">Visible seulement ici</div><h1>Mon profil</h1></div>${ongletsProfil('suivi')}</div>
-  <div class="two" style="grid-template-columns:1fr 1.4fr"><div class="grid" style="align-content:start"><div class="card"><h2>Ma pesée du lundi</h2><div style="display:flex;align-items:center;gap:10px"><label class="small muted" for="pp">Ce matin</label><input id="pp" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="decimal" placeholder="${last ? String(last.kg).replace('.', ',') : '90'}"><span>kg</span><button class="btn" data-act="pesee">Enregistrer</button></div>
+  <div class="two" style="grid-template-columns:1fr 1.4fr"><div class="grid" style="align-content:start"><div class="card"><h2>Ma pesée du lundi</h2><div style="display:flex;align-items:center;gap:10px"><label class="small muted" for="pp">Ce matin</label><input id="pp" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="decimal" placeholder="${last ? String(last.kg).replace('.', ',') : '80'}"><span>kg</span><button class="btn" data-act="pesee">Enregistrer</button></div>
       ${last && prev ? `<div class="small" style="color:var(--sageink);font-weight:700;margin-top:8px">${last.kg <= prev.kg ? '−' : '+'}${String(Math.abs(Math.round((last.kg - prev.kg) * 10) / 10)).replace('.', ',')} kg depuis la pesée d'avant</div>` : ''}</div>
     <div class="card"><h2>Ma taille</h2><div style="display:flex;align-items:center;gap:10px"><input id="pf-taille" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="numeric" value="${S.taille}" aria-label="Ma taille en centimètres"><span>cm</span><button class="btn" data-act="pf-save" data-k="taille">Enregistrer</button></div></div>
     <div class="card"><h2>Mon âge</h2><div style="display:flex;align-items:center;gap:10px"><input id="pf-age" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="numeric" value="${S.age}" aria-label="Mon âge"><span>ans</span><button class="btn" data-act="pf-save" data-k="age">Enregistrer</button></div></div>

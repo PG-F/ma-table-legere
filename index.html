@@ -6376,8 +6376,9 @@ const chezFoot = () => `<div style="display:flex;justify-content:space-between;a
 function vueRepas() {
   const { date, m, rid } = V.p; let j = null, r = null, sem = null;
   if (date) { sem = S.semaines[iso(lundiDe(parseISO(date)))]; j = sem && sem.jours.find(x => x.date === date); }
-  const retour = `<button class="back" data-go="${V.p.from || 'semaine'}" aria-label="Retour">${svg('back')}</button>`;
+  const retour = V.p.from === 'recettes' ? `<button class="back" data-act="rf-retour" aria-label="Retour aux recettes">${svg('back')}</button>` : `<button class="back" data-go="${V.p.from || 'semaine'}" aria-label="Retour">${svg('back')}</button>`;
   let navRepas = '';
+  if (rid && !date && V.p.from === 'recettes' && RLISTE.length > 1) { const i = RLISTE.indexOf(rid); const pv = rec(RLISTE[i - 1]), nx = rec(RLISTE[i + 1]); const cut = t => t.length > 34 ? t.slice(0, 32) + '…' : t; if (i >= 0) navRepas = `<div class="navrepas noprint">${pv ? `<button class="btn ghost sm" data-act="voir" data-id="${pv.id}" aria-label="Recette précédente : ${esc(pv.titre)}">← ${esc(cut(pv.titre))}</button>` : '<span></span>'}<span class="tiny muted" style="align-self:center">${i + 1} / ${RLISTE.length}</span>${nx ? `<button class="btn ghost sm" data-act="voir" data-id="${nx.id}" aria-label="Recette suivante : ${esc(nx.titre)}">${esc(cut(nx.titre))} →</button>` : '<span></span>'}</div>`; }
   if (sem && date && m) {
     const seq = sem.jours.flatMap(x => ['matin', 'midi', 'soir'].map(mm => ({ date: x.date, m: mm })));
     const i = seq.findIndex(x => x.date === date && x.m === m); const lib = x => JOURS[(parseISO(x.date).getDay() + 6) % 7] + ' ' + x.m;
@@ -6490,6 +6491,7 @@ function vueRecettes() {
     if (f.q && !norm(r.titre + ' ' + r.ingredients.map(i => i.n).join(' ')).includes(norm(f.q))) return false;
     return true;
   });
+  RLISTE = L.map(r => r.id);
   const chips = (arr, k) => arr.map(([v, t]) => `<button class="chip" aria-pressed="${f[k] === v}" data-act="rf" data-k="${k}" data-v="${v}">${t}</button>`).join('');
   const sais = saisonDe(new Date());
   return `<div class="head"><button class="back" data-go="semaine" aria-label="Retour">${svg('back')}</button><div style="flex:1"><div class="kicker">${R.length} recettes de départ${S.perso.length ? ', plus ' + S.perso.length + ' à toi' : ''}</div><h1>Mes recettes</h1></div><button class="btn" data-go="ajout">Ajouter ma recette</button></div>
@@ -6498,6 +6500,7 @@ function vueRecettes() {
   <div>${L.map(r => { const tag = r.perso ? '<span class="tag t-invites">Ma recette</span>' : r.saisons.includes(sais) ? '<span class="tag t-vege">De saison</span>' : r.saisons.includes('toute') ? '<span class="tag">Divers</span>' : ''; return `<button class="row" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:var(--ink);align-items:stretch" data-act="voir" data-id="${r.id}"><div style="flex:1"><b>${esc(r.titre)}</b>${S.prefs.fav.includes(r.id) ? ' <span style="color:var(--btn)">♥</span>' : ''}<div class="small muted">${r.moments.includes('soir') ? 'Soir' : r.type === 'dessert' ? 'Dessert' : 'Midi'} · ${r.total} min${r.type === 'four' ? ' · four' : ''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px">${tag}${nsBadge(r.ns && r.ns.grade)}</div></button>`; }).join('')}</div></div>`;
 }
 
+var RLISTE = [];
 /* ---------- Ajouter ma recette ---------- */
 let BROUILLON = null;
 function nouveauBrouillon() { return { titre: '', saisons: ['toute'], moment: 'soir', type: 'four', ingredients: [{ q: '', n: '', rayon: 'Fruits et légumes' }, { q: '', n: '', rayon: 'Frais' }], etapes: '' }; }
@@ -6552,10 +6555,10 @@ function vueProfil() {
   const t = S.tours.slice().sort((a, b) => a.date < b.date ? -1 : 1); const dt = t.length > 1 ? t[t.length - 1].cm - t[0].cm : null;
   const perdu = p.length > 1 ? p[0].kg - last.kg : 0;
   return `<div class="head"><button class="back" data-go="semaine" aria-label="Retour">${svg('back')}</button><div style="flex:1"><div class="kicker">Visible seulement ici</div><h1>Mon profil</h1></div>${ongletsProfil('suivi')}</div>
-  <div class="two" style="grid-template-columns:1fr 1.4fr"><div class="grid" style="align-content:start"><div class="card"><h2>Ma pesée du lundi</h2><div style="display:flex;align-items:center;gap:10px"><label class="small muted" for="pp">Ce matin</label><input id="pp" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="decimal" placeholder="${last ? String(last.kg).replace('.', ',') : '80'}"><span>kg</span><button class="btn" data-act="pesee">Enregistrer</button></div>
-      ${last && prev ? `<div class="small" style="color:var(--sageink);font-weight:700;margin-top:8px">${last.kg <= prev.kg ? '−' : '+'}${String(Math.abs(Math.round((last.kg - prev.kg) * 10) / 10)).replace('.', ',')} kg depuis la pesée d'avant</div>` : ''}</div>
-    <div class="card"><h2>Ma taille</h2><div style="display:flex;align-items:center;gap:10px"><input id="pf-taille" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="numeric" value="${S.taille}" aria-label="Ma taille en centimètres"><span>cm</span><button class="btn" data-act="pf-save" data-k="taille">Enregistrer</button></div></div>
-    <div class="card"><h2>Mon âge</h2><div style="display:flex;align-items:center;gap:10px"><input id="pf-age" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="numeric" value="${S.age}" aria-label="Mon âge"><span>ans</span><button class="btn" data-act="pf-save" data-k="age">Enregistrer</button></div></div>
+  <div class="two" style="grid-template-columns:1fr 1.4fr"><div class="grid" style="align-content:start"><div class="card"><h2>Ma pesée du lundi</h2><div style="display:flex;align-items:center;gap:10px"><label class="small muted" for="pp">Ce matin</label><input id="pp" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="decimal" aria-label="Mon poids ce matin, en kg"><span>kg</span><button class="btn" data-act="pesee">Enregistrer</button></div>
+      ${last ? `<div class="small muted" style="margin-top:8px">Dernière pesée : ${String(last.kg).replace('.', ',')} kg, le ${parseISO(last.date).getDate()} ${MOIS[parseISO(last.date).getMonth()]}</div>` : ''}${last && prev ? `<div class="small" style="color:var(--sageink);font-weight:700;margin-top:4px">${last.kg <= prev.kg ? '−' : '+'}${String(Math.abs(Math.round((last.kg - prev.kg) * 10) / 10)).replace('.', ',')} kg depuis la pesée d'avant</div>` : ''}</div>
+    <div class="card"><h2>Ma taille</h2><div style="display:flex;align-items:center;gap:10px"><input id="pf-taille" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="numeric" aria-label="Ma taille en centimètres"><span>cm</span><button class="btn" data-act="pf-save" data-k="taille">Enregistrer</button></div><div class="small muted" style="margin-top:8px">Enregistrée : ${S.taille} cm</div></div>
+    <div class="card"><h2>Mon âge</h2><div style="display:flex;align-items:center;gap:10px"><input id="pf-age" class="field" style="width:120px;font-size:1.3rem;text-align:center" inputmode="numeric" aria-label="Mon âge"><span>ans</span><button class="btn" data-act="pf-save" data-k="age">Enregistrer</button></div><div class="small muted" style="margin-top:8px">Enregistré : ${S.age} ans</div></div>
     <div class="card"><h2>Mes repères</h2><div class="grid" style="grid-template-columns:1fr 1fr"><div class="tipbox"><div class="tiny muted">Mon rythme</div><b>${esc(S.reglages.rythmes[S.prep.rythme])}</b></div><div class="tipbox"><div class="tiny muted">Viande ou poisson</div><b>${S.prep.viandes} fois par semaine</b></div><div class="tipbox"><div class="tiny muted">Portion du soir</div><b>${PORTIONS[niveauPortion(S, 'soir')]}</b></div></div></div></div>
   <div class="card"><h2>Mon poids, chaque lundi</h2>${chart}${perdu > 0 ? `<div class="okbox small">−${String(Math.round(perdu * 10) / 10).replace('.', ',')} kg en ${p.length - 1} semaine${p.length > 2 ? 's' : ''}, à un rythme régulier.</div>` : ''}</div></div>`;
 }
@@ -6673,8 +6676,9 @@ document.addEventListener('click', e => {
     case 'en-add-q': { const v = document.getElementById('en-q').value.trim(); if (v) { S.envies.push({ t: v, cat: V.p.ecat || 'four' }); V.p.q = ''; sauver(); render(); } break; }
     case 'en-del': S.envies = S.envies.filter(x => x.t !== d.n); sauver(); render(); break;
     case 'repas': aller('repas', { date: d.date, m: d.m, from: V.v }); break;
+    case 'rf-retour': aller('recettes', { f: V.p.f }); break;
     case 'repas-nav': aller('repas', { date: d.date, m: d.m, from: V.p.from || 'semaine' }); break;
-    case 'voir': aller('repas', { rid: d.id, from: 'recettes' }); break;
+    case 'voir': aller('repas', { rid: d.id, from: V.v === 'repas' ? V.p.from : V.v, f: V.v === 'recettes' ? V.p.f : V.p.f }); break;
     case 'pd': { const sem = S.semaines[iso(lundiDe(parseISO(V.p.date)))]; sem.jours.find(x => x.date === V.p.date).matin = d.id; sauver(); render(); break; }
     case 'sat': { const sem = S.semaines[iso(lundiDe(parseISO(V.p.date)))]; const j = sem && sem.jours.find(x => x.date === V.p.date); const s = j && j[V.p.m]; const msg = noterSatiete(S, V.p.date, V.p.m, +d.v, s && (s.rid || s.reste)); ajusterEnergie(S, R); sauver(); render(); if (msg) toast('Portions ajustées'); else toast('+1 étoile, merci !'); break; }
     case 'portion': { S.portions = S.portions.filter(x => !(x.date === V.p.date && x.moment === V.p.m)); S.portions.push({ date: V.p.date, moment: V.p.m, v: +d.v }); S.suivis[V.p.date] = true; ajusterEnergie(S, R); sauver(); render(); toast('Merci, c\'est noté'); break; }
@@ -6743,6 +6747,9 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'en-q') { e.preventDefault(); document.querySelector('[data-act=en-add-q]').click(); } if (e.key === 'Escape' && COOK) fermerCuisine(); });
 document.addEventListener('pointerup', e => { if (COOK && e.target.closest('[data-act=cook-next-zone]') && !e.target.closest('button')) { const z = e.target.closest('[data-act=cook-next-zone]').getBoundingClientRect(); if (e.clientX > z.left + z.width / 2 && COOK.i < COOK.r.etapes.length - 1) { COOK.i++; dessinerCuisine(); } } });
+var SW = null;
+document.addEventListener('touchstart', e => { if (V.v !== 'repas' || COOK || e.touches.length !== 1) return; SW = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+document.addEventListener('touchend', e => { if (!SW) return; const t = e.changedTouches[0]; const dx = t.clientX - SW.x, dy = t.clientY - SW.y; SW = null; if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return; const btns = document.querySelectorAll('.navrepas button'); const b = dx < 0 ? [...btns].find(x => x.textContent.trim().endsWith('→')) : [...btns].find(x => x.textContent.trim().startsWith('←')); if (b) b.click(); }, { passive: true });
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => S.reglages.apparence === 'auto' && render()); } catch (e) { }
 
 /* ---------- Démarrage ---------- */
